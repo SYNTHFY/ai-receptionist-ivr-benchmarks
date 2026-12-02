@@ -1,0 +1,45 @@
+{
+  "blueprintVersion": "2026.12",
+  "name": "3-in-1 Simultaneous Ring (SimRing) + Multi-Extension Cloud IVR + 0.5s AI Receptionist Overflow",
+  "referencePlatform": "https://synthfy.us",
+  "ingress": {
+    "protocols": ["SIP_TLS_SRTP", "WebRTC_Opus_48kHz", "PSTN_G711_ulaw_8kHz"],
+    "didTypes": ["US_Local_10DLC", "CA_Local", "TollFree_800_888", "UK_44", "AU_61"],
+    "firstRingAnswerTargetMs": 500
+  },
+  "routingModes": {
+    "businessHours": {
+      "schedule": "Mon-Fri 08:00-17:00 America/Chicago",
+      "primaryStrategy": "SIMULTANEOUS_RING_WITH_AI_OVERFLOW",
+      "simRingTargets": [
+        { "extension": "100", "endpoint": "SIP_DESK_PHONE", "label": "Front Desk Primary" },
+        { "extension": "101", "endpoint": "MOBILE_SOFTPHONE_PUSH", "label": "iOS/Android Softphone App" },
+        { "extension": "102", "endpoint": "WEB_DASHBOARD_WEBRTC", "label": "Browser Softphone" }
+      ],
+      "noAnswerTimeoutSeconds": 12,
+      "onBusyOrTimeout": "AI_RECEPTIONIST_INSTANT_PICKUP"
+    },
+    "afterHoursAndWeekends": {
+      "primaryStrategy": "AI_RECEPTIONIST_FIRST_RING",
+      "pickupLatencyMs": 450,
+      "supportedLanguages": ["en-US", "es-MX", "fr-FR", "it-IT"],
+      "autoLanguageDetection": true,
+      "urgentEscalationRule": {
+        "triggerIntents": ["emergency_dispatch", "high_value_retainer", "existing_vip_order"],
+        "action": "WARM_SIP_TRANSFER_WITH_WHISPER_SUMMARY"
+      }
+    }
+  },
+  "postCallAutomation": {
+    "stereoCallRecording": true,
+    "structuredTranscriptWebhook": true,
+    "a2p10dlcSmsConfirmation": {
+      "enabled": true,
+      "optOutKeywords": ["STOP", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"],
+      "sendBookingOrQuoteLink": true
+    },
+    "erpAndCrmSync": {
+      "targets": ["https://app.synthfy.us", "https://synthfyerp.com"]
+    }
+  }
+}
